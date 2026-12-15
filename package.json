@@ -1,0 +1,22 @@
+{
+  "name": "poo-delivery",
+  "version": "1.0.0",
+  "description": "POO 2026.2 - Sistema de Entregas (tarefa de casa e prova final)",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "jest",
+    "detalhes": "jest --reporters=default"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
