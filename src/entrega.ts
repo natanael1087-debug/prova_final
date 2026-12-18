@@ -19,23 +19,23 @@ export class Entrega {
         this._entregue = false;
     }
 
-    get id():number{
+    public get id():number{
         return this._id;
     }
 
-    get destinatario():string{
+    public get destinatario():string{
         return this._destinatario;
     }
 
-    get distanciaKm():number{
+    public get distanciaKm():number{
         return this._distanciaKm;
     }
 
-    get pesoKG():number{
+    public get pesoKG():number{
         return this._pesoKG;
     }
 
-    get entregue():boolean{
+    public get entregue():boolean{
         return this._entregue;
     }
 
@@ -47,7 +47,7 @@ export class Entrega {
 
 
     public calcularFrete():number {
-        return 5 + (1.50 * this._distanciaKm) + (0.50 * this._pesoKG);
+        return 5 + (1.5 * this._distanciaKm) + (0.5 * this._pesoKG);
     }
 
     public finalizar():void{

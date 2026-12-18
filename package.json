@@ -6,8 +6,9 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "jest",
-    "detalhes": "jest --reporters=default"
+    "test": "node tests/util/rodar.js",
+    "detalhes": "node tests/util/rodar.js --detalhes",
+    "auditoria": "node tests/util/relatorio-auditoria.js"
   },
   "author": "",
   "license": "ISC",

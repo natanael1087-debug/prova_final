@@ -83,3 +83,53 @@ export function corpoMetodo(arquivo: string, classe: string, metodo: string): st
   if (corpo === null) throw new Error(`Método ${metodo}() não encontrado na classe ${classe}`);
   return corpo;
 }
+
+// Percorre o corpo de um método procurando um nó que satisfaça o critério
+// (análise sintática: comentários e textos não contam).
+function procurarNoMetodo(arquivo: string, classe: string, metodo: string, criterio: (no: ts.Node) => boolean): boolean {
+  let caminho = path.join(RAIZ, arquivo + ".ts");
+  if (!fs.existsSync(caminho)) throw new Error(`Arquivo ${arquivo}.ts não encontrado`);
+  let fonte = ts.createSourceFile(caminho, fs.readFileSync(caminho, "utf8"), ts.ScriptTarget.ES2020, true);
+  let corpo: ts.Node | null = null;
+  let visitarClasse = (no: ts.Node): void => {
+    if (ts.isClassDeclaration(no) && no.name?.text === classe) {
+      for (let membro of no.members) {
+        if (ts.isMethodDeclaration(membro) && membro.name.getText(fonte) === metodo && membro.body) corpo = membro.body;
+      }
+    }
+    ts.forEachChild(no, visitarClasse);
+  };
+  visitarClasse(fonte);
+  if (corpo === null) throw new Error(`Método ${metodo}() não encontrado na classe ${classe}`);
+  let achou = false;
+  let visitar = (no: ts.Node): void => {
+    if (achou) return;
+    if (criterio(no)) achou = true;
+    else ts.forEachChild(no, visitar);
+  };
+  visitar(corpo);
+  return achou;
+}
+
+// O método chama super.<alvo>(...)?
+export function chamaSuper(arquivo: string, classe: string, metodo: string, alvo: string): boolean {
+  return procurarNoMetodo(arquivo, classe, metodo, (no) =>
+    ts.isCallExpression(no) &&
+    ts.isPropertyAccessExpression(no.expression) &&
+    no.expression.expression.kind === ts.SyntaxKind.SuperKeyword &&
+    no.expression.name.text === alvo);
+}
+
+// Nome da classe à direita do instanceof, ignorando parênteses: x instanceof (EntregaMoto).
+function semParenteses(no: ts.Node): string {
+  while (ts.isParenthesizedExpression(no)) no = no.expression;
+  return ts.isIdentifier(no) ? no.text : "";
+}
+
+// O método usa "x instanceof <uma das classes>"?
+export function usaInstanceof(arquivo: string, classe: string, metodo: string, classes: string[]): boolean {
+  return procurarNoMetodo(arquivo, classe, metodo, (no) =>
+    ts.isBinaryExpression(no) &&
+    no.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&
+    classes.includes(semParenteses(no.right)));
+}

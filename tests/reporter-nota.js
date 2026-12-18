@@ -58,6 +58,22 @@ class ReporterNota {
     let fmt = (n) => n.toFixed(2).replace(".", ",");
     let obtido = 0;
     let total = 0;
+
+    // Diagnósticos (só existem nos testes da prova).
+    let fsD = require("fs");
+    let pathD = require("path");
+    let diag = null;
+    if (fsD.existsSync(pathD.join(__dirname, "util", "diagnostico.js"))) {
+      try { diag = require("./util/diagnostico"); } catch (e) { diag = null; }
+    }
+    if (diag) {
+      let avisos = [];
+      try { avisos = diag.verificarNomes(fsD.existsSync(pathD.join(__dirname, "prova.test.ts"))); } catch (e) {}
+      if (avisos.length > 0) {
+        console.log("\n  ⚠ Nomes diferentes do enunciado (essas partes não pontuam até o nome ser corrigido):");
+        for (let a of avisos) console.log("    · " + a);
+      }
+    }
     console.log("\n====================== NOTA ======================");
     for (let numero of [...questoes.keys()].sort((a, b) => a - b)) {
       let q = questoes.get(numero);
@@ -73,6 +89,27 @@ class ReporterNota {
     console.log(`  NOTA: ${fmt(obtido)} de ${fmt(total)}`);
     console.log("==================================================");
     console.log("  Erros completos: npm run detalhes\n");
+
+    if (diag) {
+      let erros = [];
+      try { erros = diag.errosTypeScript(); } catch (e) {}
+      if (erros.length > 0) {
+        console.log("  Erros de compilação do TypeScript (podem explicar falhas acima):");
+        for (let e of erros.slice(0, 6)) console.log("    · " + e);
+        if (erros.length > 6) console.log(`    · ... e mais ${erros.length - 6}`);
+        console.log("");
+      }
+    }
+
+    // Registro da execução (só existe nos testes da prova).
+    let fs = require("fs");
+    let path = require("path");
+    if (fs.existsSync(path.join(__dirname, "util", "auditoria.js"))) {
+      let resumo = {};
+      for (let [numero, q] of questoes) resumo["Q" + numero] = Math.round(q.obtido * 100) / 100;
+      require("./util/auditoria").registrar({ obtido: obtido, total: total, questoes: resumo });
+      console.log("");
+    }
   }
 }
 module.exports = ReporterNota;

@@ -1,0 +1,12 @@
+{
+  "tests/tarefa.test.ts": "2788e6712e71423c0e63187872af591740593d8a5961c8bd6a339f86718c1d50",
+  "tests/prova.test.ts": "e3875edfbf948dd08935465423310ff6c9c2023c70f5a5160186c45a5ebe9f7c",
+  "tests/reporter-nota.js": "894b194a159c2c6c877d350ea3b4d07eaa81b430787c6eef44ee8c94d4ffb27a",
+  "tests/util/carregar.ts": "572a94d416c7a65cb7d7f8fa6c564655d27f59d0dcaa13951696601dc72c2978",
+  "tests/util/verificar.ts": "d87e950d9bfbc7ebf69acb716094bd58590f6b1501c6a4d54fefb41562b5440e",
+  "tests/util/auditoria.js": "bc95bd39a72570c87273ceb16489f2a2185718ec71b4a259c11bb7ab65b18277",
+  "tests/util/relatorio-auditoria.js": "0815bf756f491b4c3ac19cad40ef346ca2112f4c99cad400de61ca479c7e28d8",
+  "tests/util/diagnostico.js": "8340d6f7f42b9a73763876eb202b2876dcbc20ff161107931eb53d907bdf3d9c",
+  "tests/util/rodar.js": "eb06b8cdac37e4f51136021ac0faa5748595edf997c61ffd3ef767af643aa609",
+  "jest.config.js": "039f0c2f86fc8192e8128a5409709cd4575ee9af90409c81646c33646e2d14fa"
+}

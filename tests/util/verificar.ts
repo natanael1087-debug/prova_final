@@ -41,7 +41,9 @@ export function teste(nome: string, corpo: () => void): void {
 // dicas: pares [valor recebido, explicação] para erros comuns.
 export function igual(descricao: string, recebido: any, esperado: any, dicas: [any, string][] = []): boolean {
   let mesmo = (a: any, b: any) =>
-    typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 0.005 : Object.is(a, b);
+    typeof a === "number" && typeof b === "number"
+      ? (Number.isNaN(a) && Number.isNaN(b)) || Math.abs(a - b) < 0.005   // NaN = NaN: o esperado vem do SEU frete
+      : Object.is(a, b);
   if (mesmo(recebido, esperado)) return true;
   let detalhe = `esperado ${mostrar(esperado)}, recebido ${mostrar(recebido)}`;
   for (let [valor, dica] of dicas) {
@@ -100,4 +102,35 @@ export function tentar(acao: () => void): void {
   } catch (e) {
     // ignorado de propósito
   }
+}
+
+// Registra uma falha quando a condição não for satisfeita.
+export function exige(descricao: string, ok: boolean, sintoma: string): boolean {
+  if (!ok) falhar(descricao, sintoma);
+  return ok;
+}
+
+// Envolve um método de um objeto para contar as chamadas, sem mudar o comportamento.
+export function espiar(objeto: any, metodo: string): { chamadas: any[][] } {
+  let registro = { chamadas: [] as any[][] };
+  let original = objeto[metodo];
+  if (typeof original !== "function") return registro;
+  objeto[metodo] = function (...args: any[]) {
+    registro.chamadas.push(args);
+    return original.apply(this, args);
+  };
+  return registro;
+}
+
+// Estado da entrega fixado diretamente, sem depender de finalizar() nem do construtor:
+// assim um erro da Parte 1 (Q1/Q4) não é cobrado de novo em outras questões.
+export function marcarEntregue(e: any): void {
+  e._entregue = true;
+}
+export function marcarPendente(e: any): void {
+  e._entregue = false;
+}
+// Substitui finalizar() da entrega por uma versão correta (isola erros da Q4).
+export function finalizarControlado(e: any): void {
+  e.finalizar = function () { this._entregue = true; };
 }
